@@ -1,6 +1,7 @@
 /* ==========================================================
    Caustics – static site script (no build step, no server code)
-   Images come from assets/js/images.js  ->  window.DEMO_IMAGES = ["DEMO/a.jpg", ...]
+   Images: GitHub Pages fills window.DEMO_IMAGES (assets/js/images.js) from DEMO/.
+   Local preview reads the DEMO/ folder listing instead.
    ========================================================== */
 const SLIDE_INTERVAL = 6000; // ms between slides
 
@@ -12,8 +13,7 @@ let timer = null;
 /* Make any file name safe for a URL (spaces, brackets, #, etc.) */
 const url = (p) => encodeURI(p).replace(/#/g, "%23");
 
-/* Optional fallback: if assets/js/images.js is empty, try reading the DEMO/ folder
-   listing (works on most static hosts / local servers that show folder indexes). */
+/* Local preview: images.js isn't built there, so read the DEMO/ folder listing. */
 async function fromDirectoryListing() {
   try {
     const res = await fetch("DEMO/");
@@ -36,7 +36,7 @@ function buildSlideshow() {
   images.forEach((src, i) => {
     const s = document.createElement("div");
     s.className = "slide";
-    s.style.backgroundImage = `url("${url(src)}")`;
+    s.dataset.src = url(src);
     slides.appendChild(s);
 
     const d = document.createElement("button");
@@ -55,6 +55,12 @@ function goTo(i) {
   current = (i + slides.length) % slides.length;
   slides.forEach((s, n) => s.classList.toggle("active", n === current));
   dots.forEach((d, n) => d.classList.toggle("active", n === current));
+
+  /* Download only the visible slide and its two neighbours */
+  [-1, 0, 1].forEach((step) => {
+    const s = slides[(current + step + slides.length) % slides.length];
+    s.style.backgroundImage = `url("${s.dataset.src}")`;
+  });
 }
 
 function restart() {

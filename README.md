@@ -1,7 +1,7 @@
 # Caustics – Shader website
 
 A static website for the Caustics shaders, made for the **Horizon Project** (the Rust Minecraft rewrite).
-No build step, no server code: plain HTML, CSS and JavaScript.
+No scripts to run, no server code: plain HTML, CSS and JavaScript.
 
 ## Folder tree
 
@@ -12,14 +12,12 @@ caustics/
 ├── README.md
 ├── DEMO/                      ← put your 16:9 screenshots here
 ├── downloads/                 ← put your shader ZIP here (Caustics.zip)
-├── assets/
+└── assets/
 │   ├── css/style.css          Styling (colors are variables at the top)
 │   └── js/
 │       ├── config-engine.js   JSON parser engine (reads config.json)
-│       ├── images.js          List of demo images (generated)
+│       ├── images.js          List of demo images (built by GitHub Pages)
 │       └── main.js            Slideshow, grid, lightbox, nav
-└── tools/
-    └── generate-images.py     Scans DEMO/ and writes assets/js/images.js
 ```
 
 ## 1. Edit links, socials and version (config.json)
@@ -63,11 +61,14 @@ Publish your shader ZIP as a **GitHub Release**, then set this in `config.json`:
 
 ## 2. Add demo images
 
-1. Copy your images into `DEMO/`.
-2. Run `python tools/generate-images.py`.
-3. Reload the page. Run the script again whenever you add or remove images.
+Put images in `DEMO/`, commit and push. That's it. To remove one, delete it and push.
+They are shown in file name order.
 
-(You can also edit `assets/js/images.js` by hand.)
+This needs GitHub Pages set to **Settings → Pages → Deploy from a branch**, and no `.nojekyll` file.
+File names starting with `_` or `.` are skipped.
+
+In a local preview, the list comes from the `DEMO/` folder listing. A console error from
+`images.js` is expected there, because only GitHub Pages builds that file.
 
 ## 3. Add your download
 
